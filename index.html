@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iron Track Pro | Coach Edition</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #FF6700; 
+            --bg-dark: #0f1115;
+            --bg-card: #1c1f26;
+            --text: #f1f5f9;
+            --border: #2e3440;
+            --secondary: #3b82f6;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text); overflow-x: hidden; }
+
+        .hidden { display: none !important; }
+        #login-screen { position: fixed; inset: 0; background: var(--bg-dark); display: flex; justify-content: center; align-items: center; z-index: 100; }
+        .login-box { background: var(--bg-card); padding: 40px; border-radius: 15px; text-align: center; border: 1px solid var(--border); width: 90%; max-width: 400px; }
+        
+        #main-app { display: none; min-height: 100vh; }
+        .sidebar { width: 260px; background: #14161a; padding: 25px; border-right: 1px solid var(--border); flex-shrink: 0; display: flex; flex-direction: column; }
+        .content { flex: 1; padding: 40px; background: var(--bg-dark); }
+
+        .nav-item { padding: 12px 15px; color: #94a3b8; cursor: pointer; display: flex; align-items: center; gap: 12px; border-radius: 8px; margin-bottom: 5px; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background: var(--primary); color: white; }
+
+        .card { background: var(--bg-card); padding: 25px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        input, select { width: 100%; padding: 12px; background: #000; border: 1px solid var(--border); color: white; border-radius: 8px; margin-top: 5px; }
+        
+        .btn { padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .btn-primary { background: var(--primary); color: white; width: 100%; margin-top: 20px; }
+        .btn-edit { background: var(--secondary); color: white; font-size: 0.7rem; }
+        .btn-delete { background: var(--danger); color: white; font-size: 0.7rem; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #252a34; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; }
+        
+        .tag { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; }
+        .tag-blue { background: #3b82f622; color: #3b82f6; border: 1px solid #3b82f6; }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN LOGIN -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: var(--primary); margin-bottom: 20px;"><i class="fas fa-bolt"></i> Iron Track Pro</h2>
+            <input type="text" id="username" placeholder="Masukkan Nama...">
+            <button class="btn btn-primary" onclick="masuk('Pelatih')">LOGIN SEBAGAI PELATIH</button>
+            <button class="btn btn-primary" style="background: var(--secondary);" onclick="masuk('Atlet')">LOGIN SEBAGAI ATLET</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app">
+        <div class="sidebar">
+            <h2 style="color:white; margin-bottom:30px;"><i class="fas fa-bolt" style="color:var(--primary)"></i> IronTrack</h2>
+            <div class="nav-item active" onclick="showPage('dash')"><i class="fas fa-chart-line"></i> Dashboard</div>
+            <div id="menu-input-nav" class="nav-item" onclick="showPage('input')"><i class="fas fa-plus-circle"></i> Input Data</div>
+            <div class="nav-item" onclick="showPage('list')"><i class="fas fa-users"></i> Daftar Atlet</div>
+            <div class="nav-item" style="margin-top: auto; color: var(--danger);" onclick="location.reload()"><i class="fas fa-power-off"></i> Keluar</div>
+        </div>
+
+        <div class="content">
+            <h1 id="welcome-header">Dashboard</h1>
+            <p id="user-info" style="color: #888; margin-bottom: 30px;"></p>
+
+            <!-- PAGE: DASHBOARD -->
+            <div id="page-dash">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="card">
+                        <h3>Total Atlet</h3>
+                        <p id="stat-atlet" style="font-size: 2.5rem; color: var(--primary); font-weight: bold;">0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Status Sistem</h3>
+                        <p style="font-size: 1.2rem; color: var(--success);"><i class="fas fa-check-circle"></i> Database Sinkron</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: INPUT DATA / EDIT DATA -->
+            <div id="page-input" class="hidden">
+                <div class="card">
+                    <h3 id="form-title"><i class="fas fa-edit"></i> Input Data Atlet</h3>
+                    <input type="hidden" id="edit-index"> <!-- Hidden ID untuk mode edit -->
+                    <div class="form-grid">
+                        <div><label>Nama Atlet</label><input type="text" id="atlet-name" placeholder="Nama Atlet"></div>
+                        <div><label>Kategori</label><select id="atlet-kat"><option>SENIOR</option><option>JUNIOR</option></select></div>
+                        <div><label>Tinggi/Berat</label><input type="text" id="atlet-fisik" placeholder="Contoh: 170cm / 65kg"></div>
+                        <div><label>VO2 Max</label><input type="number" id="atlet-vo2" placeholder="33"></div>
+                        <div><label>Skill %</label><input type="number" id="atlet-skill" placeholder="44"></div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="btn-save" class="btn btn-primary" onclick="simpanData()">SIMPAN KE DATABASE</button>
+                        <button id="btn-cancel" class="btn btn-primary hidden" style="background: #444;" onclick="resetForm()">BATAL EDIT</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE: LIST DATA -->
+            <div id="page-list" class="hidden">
+                <div class="card">
+                    <h3 id="list-title">Data Performa</h3>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Kategori</th>
+                                    <th>Fisik</th>
+                                    <th>VO2 Max</th>
+                                    <th>Skill</th>
+                                    <th id="th-aksi">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-atlet"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let databaseAtlet = JSON.parse(localStorage.getItem('ironTrackData')) || [];
+        let currentUser = { nama: '', peran: '' };
+
+        function masuk(peran) {
+            const nama = document.getElementById('username').value.toLowerCase().trim();
+            if(!nama) return alert("Masukkan nama!");
+
+            currentUser = { nama, peran };
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').style.display = 'flex';
+            document.getElementById('user-info').innerText = `Role: ${peran} | User: ${nama}`;
+
+            if(peran === 'Atlet') {
+                document.getElementById('menu-input-nav').classList.add('hidden');
+                document.getElementById('th-aksi').classList.add('hidden');
+                document.getElementById('welcome-header').innerText = "Data Performa Anda";
+            } else {
+                document.getElementById('menu-input-nav').classList.remove('hidden');
+                document.getElementById('th-aksi').classList.remove('hidden');
+                document.getElementById('welcome-header').innerText = "Dashboard Pelatih";
+            }
+            updateStats();
+            renderTabel();
+        }
+
+        function simpanData() {
+            const namaInput = document.getElementById('atlet-name').value.toLowerCase().trim();
+            const editIdx = document.getElementById('edit-index').value;
+
+            if(!namaInput) return alert("Nama atlet wajib diisi!");
+
+            const dataBaru = {
+                nama: namaInput,
+                kat: document.getElementById('atlet-kat').value,
+                fisik: document.getElementById('atlet-fisik').value,
+                vo2: document.getElementById('atlet-vo2').value,
+                skill: document.getElementById('atlet-skill').value
+            };
+
+            if(editIdx === "") {
+                // Tambah Baru
+                databaseAtlet.push(dataBaru);
+                alert("Data berhasil ditambahkan!");
+            } else {
+                // Simpan Perubahan Edit
+                databaseAtlet[editIdx] = dataBaru;
+                alert("Data berhasil diperbarui!");
+            }
+
+            localStorage.setItem('ironTrackData', JSON.stringify(databaseAtlet));
+            resetForm();
+            showPage('list');
+            updateStats();
+        }
+
+        function renderTabel() {
+            const tbody = document.getElementById('tabel-atlet');
+            tbody.innerHTML = "";
+            
+            const dataDitampilkan = currentUser.peran === 'Atlet' 
+                ? databaseAtlet.filter(a => a.nama === currentUser.nama)
+                : databaseAtlet;
+
+            dataDitampilkan.forEach((atlet, index) => {
+                // Cari index asli di databaseAtlet untuk tombol aksi
+                const actualIndex = databaseAtlet.indexOf(atlet);
+                
+                let aksiButtons = `
+                    <td>
+                        <button class="btn btn-edit" onclick="prepareEdit(${actualIndex})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-delete" onclick="hapusData(${actualIndex})"><i class="fas fa-trash"></i></button>
+                    </td>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${atlet.nama.toUpperCase()}</strong></td>
+                        <td><span class="tag tag-blue">${atlet.kat}</span></td>
+                        <td>${atlet.fisik}</td>
+                        <td style="color:var(--success); font-weight:bold;">${atlet.vo2} ml/kg</td>
+                        <td><span class="tag tag-blue" style="color:var(--success);">${atlet.skill}%</span></td>
+                        ${currentUser.peran === 'Pelatih' ? aksiButtons : ''}
+                    </tr>`;
+            });
+        }
+
+        function prepareEdit(index) {
+            const data = databaseAtlet[index];
+            document.getElementById('edit-index').value = index;
+            document.getElementById('atlet-name').value = data.nama;
+            document.getElementById('atlet-kat').value = data.kat;
+            document.getElementById('atlet-fisik').value = data.fisik;
+            document.getElementById('atlet-vo2').value = data.vo2;
+            document.getElementById('atlet-skill').value = data.skill;
+
+            document.getElementById('form-title').innerHTML = `<i class="fas fa-edit"></i> Edit Data: ${data.nama}`;
+            document.getElementById('btn-save').innerText = "UPDATE DATA";
+            document.getElementById('btn-cancel').classList.remove('hidden');
+            showPage('input');
+        }
+
+        function hapusData(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+                databaseAtlet.splice(index, 1);
+                localStorage.setItem('ironTrackData', JSON.stringify(databaseAtlet));
+                renderTabel();
+                updateStats();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('edit-index').value = "";
+            document.getElementById('atlet-name').value = "";
+            document.getElementById('atlet-fisik').value = "";
+            document.getElementById('atlet-vo2').value = "";
+            document.getElementById('atlet-skill').value = "";
+            document.getElementById('form-title').innerHTML = `<i class="fas fa-plus-circle"></i> Input Data Atlet`;
+            document.getElementById('btn-save').innerText = "SIMPAN KE DATABASE";
+            document.getElementById('btn-cancel').classList.add('hidden');
+        }
+
+        function showPage(id) {
+            document.getElementById('page-dash').classList.add('hidden');
+            document.getElementById('page-input').classList.add('hidden');
+            document.getElementById('page-list').classList.add('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById('page-' + id).classList.remove('hidden');
+            renderTabel();
+        }
+
+        function updateStats() {
+            document.getElementById('stat-atlet').innerText = databaseAtlet.length;
+        }
+    </script>
+</body>
+</html>
